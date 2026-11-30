@@ -1,0 +1,4 @@
+Model,Accuracy,Macro F1,F1 negative,F1 neutral,F1 positive
+TF-IDF + Logistic Regression,0.869,0.708,0.851,0.337,0.936
+DistilBERT,0.881,0.757,0.865,0.461,0.946
+TF-IDF + LR (binary: negative vs positive),0.95,0.938,,,

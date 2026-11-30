@@ -1,0 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+transformers
+streamlit>=1.50
+pandas
+plotly
+joblib
+scikit-learn==1.6.1

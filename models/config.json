@@ -1,0 +1,10 @@
+{
+  "model_type": "hf",
+  "hf_model_id": "rwansmadi05/reviewlens-distilbert",
+  "best_model": "DistilBERT",
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

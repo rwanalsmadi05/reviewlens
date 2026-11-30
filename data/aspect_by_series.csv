@@ -1,0 +1,61 @@
+series,aspect,mentions,pct_negative,pct_neutral,pct_positive
+Galaxy A,Battery,470.0,7.02,32.34,60.64
+Galaxy A,Build Quality,157.0,31.85,42.68,25.48
+Galaxy A,Camera,742.0,5.8,36.52,57.68
+Galaxy A,Charging,208.0,19.71,46.63,33.65
+Galaxy A,Network / Carrier,891.0,29.52,33.0,37.49
+Galaxy A,Performance,397.0,10.08,45.34,44.58
+Galaxy A,Price / Value,1318.0,7.89,11.91,80.2
+Galaxy A,Screen,693.0,11.26,38.1,50.65
+Galaxy A,Seller / Delivery,373.0,44.77,16.09,39.14
+Galaxy A,Software,337.0,16.02,45.99,37.98
+Galaxy J,Battery,264.0,23.86,37.5,38.64
+Galaxy J,Build Quality,69.0,40.58,27.54,31.88
+Galaxy J,Camera,311.0,9.65,44.05,46.3
+Galaxy J,Charging,104.0,41.35,47.12,11.54
+Galaxy J,Network / Carrier,426.0,42.02,30.75,27.23
+Galaxy J,Performance,257.0,31.13,40.47,28.4
+Galaxy J,Price / Value,520.0,17.5,14.81,67.69
+Galaxy J,Screen,249.0,28.51,42.57,28.92
+Galaxy J,Seller / Delivery,231.0,38.96,15.15,45.89
+Galaxy J,Software,371.0,24.8,50.13,25.07
+Galaxy Note,Battery,1662.0,17.57,51.02,31.41
+Galaxy Note,Build Quality,884.0,29.52,41.86,28.62
+Galaxy Note,Camera,1299.0,8.08,36.72,55.2
+Galaxy Note,Charging,822.0,25.06,51.34,23.6
+Galaxy Note,Network / Carrier,2528.0,39.16,29.71,31.13
+Galaxy Note,Performance,697.0,12.91,38.59,48.49
+Galaxy Note,Price / Value,1436.0,20.06,18.04,61.91
+Galaxy Note,Screen,2062.0,17.07,43.84,39.09
+Galaxy Note,Seller / Delivery,1727.0,38.68,19.69,41.63
+Galaxy Note,Software,1399.0,23.09,41.46,35.45
+Galaxy S,Battery,3118.0,23.19,51.83,24.98
+Galaxy S,Build Quality,2003.0,33.7,38.74,27.56
+Galaxy S,Camera,2189.0,12.01,34.72,53.27
+Galaxy S,Charging,1673.0,28.81,47.82,23.37
+Galaxy S,Network / Carrier,5084.0,42.45,27.81,29.74
+Galaxy S,Performance,1120.0,20.09,34.29,45.62
+Galaxy S,Price / Value,2645.0,21.78,15.46,62.76
+Galaxy S,Screen,3463.0,26.6,45.05,28.36
+Galaxy S,Seller / Delivery,3880.0,42.42,15.57,42.01
+Galaxy S,Software,2550.0,27.37,45.53,27.1
+Other,Battery,576.0,21.18,48.61,30.21
+Other,Build Quality,322.0,24.84,26.09,49.07
+Other,Camera,510.0,11.96,51.96,36.08
+Other,Charging,210.0,31.43,51.9,16.67
+Other,Network / Carrier,1305.0,35.79,28.97,35.25
+Other,Performance,186.0,12.9,37.63,49.46
+Other,Price / Value,804.0,16.67,22.76,60.57
+Other,Screen,502.0,15.94,50.2,33.86
+Other,Seller / Delivery,527.0,39.28,15.18,45.54
+Other,Software,593.0,20.57,45.36,34.06
+Other Galaxy,Battery,175.0,29.14,47.43,23.43
+Other Galaxy,Build Quality,96.0,25.0,34.38,40.62
+Other Galaxy,Camera,157.0,12.1,43.95,43.95
+Other Galaxy,Charging,77.0,29.87,55.84,14.29
+Other Galaxy,Network / Carrier,229.0,31.0,34.93,34.06
+Other Galaxy,Performance,152.0,28.95,50.0,21.05
+Other Galaxy,Price / Value,231.0,21.65,20.35,58.01
+Other Galaxy,Screen,184.0,19.02,47.28,33.7
+Other Galaxy,Seller / Delivery,138.0,46.38,11.59,42.03
+Other Galaxy,Software,177.0,19.21,51.41,29.38
