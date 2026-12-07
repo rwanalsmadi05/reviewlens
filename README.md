@@ -29,28 +29,43 @@ Public **Amazon Cell Phones Reviews** dataset (Kaggle). After keeping Samsung pr
 
 1. **Cleaning:** remove empty, duplicate and very short reviews
 2. **Preprocessing:** text normalization, negations kept ("not good" stays "not good"), stratified 80/10/10 split
-3. **Models:** TF-IDF + Logistic Regression (baseline) and fine-tuned **DistilBERT**, both with class weights for the imbalance
+3. **Models:** TF-IDF + Logistic Regression (baseline, C tuned on validation) and fine-tuned **DistilBERT**, both with class weights for the imbalance
 4. **Aspect analysis:** reviews split into sentences, sentences linked to 10 aspects with a keyword dictionary, sentiment predicted per sentence
-5. **Deployment:** Streamlit Community Cloud, with the DistilBERT model hosted on Hugging Face
+5. **Hand-labeled sample:** 200 test reviews labeled by hand to check the star-to-label mapping and evaluate aspect extraction
+6. **GenAI option:** Gemini with structured JSON output, compared with the keyword method on the hand-labeled sample
+7. **Deployment:** Streamlit Community Cloud, with the DistilBERT model hosted on Hugging Face
 
 ## Results (test set)
 
-| Model | Accuracy | Macro F1 | F1 neutral |
-|---|---|---|---|
-| TF-IDF + Logistic Regression | 86.9% | 0.708 | 0.34 |
-| **DistilBERT** | **88.1%** | **0.757** | **0.46** |
-| TF-IDF + LR, binary (negative vs positive) | 95.0% | 0.938 | – |
+Targets: macro-F1 above 0.70 and recall of at least 0.60 for every class.
 
-- Aspect detection checked by hand on 60 random sentences: **88% correctly linked**.
+| Model | Accuracy | Macro F1 | Recall neg. | Recall neu. | Recall pos. |
+|---|---|---|---|---|---|
+| TF-IDF + Logistic Regression | 86.9% | 0.708 | 0.86 | 0.36 | 0.92 |
+| **DistilBERT** | **88.1%** | **0.757** | **0.85** | **0.62** | **0.92** |
+
+### Hand-labeled sample (200 test reviews)
+
+- Stars agree with the text in **75%** of the sample. Only 16 of 60 three-star reviews read as neutral; 40 read as negative.
+- Keyword aspect extraction: precision **0.69**, recall **0.61**, F1 **0.65**.
+
+| Method (180 reviews answered by Gemini) | Aspect precision | Aspect recall | Aspect F1 | Pair F1 |
+|---|---|---|---|---|
+| Keywords + DistilBERT | 0.708 | 0.635 | 0.669 | 0.418 |
+| Gemini (structured output) | 0.708 | 0.896 | 0.791 | 0.780 |
+
+### Insights
+
 - **Strengths:** price / value, camera, performance.
-- **Weaknesses:** seller / delivery, network / carrier compatibility, build quality.
+- **Weaknesses:** network / carrier compatibility, charging, build quality. Seller / delivery is the most divided aspect.
 
 ## Limitations
 
 - Reviews go up to 2019; the pipeline works on any new reviews (see Live Analyzer).
 - Labels come from star ratings, which do not always match the text.
 - Neutral (3-star) reviews are the hardest class because they mix praise and complaints.
-- Aspect detection is keyword-based, so some sentences are linked to the wrong aspect.
+- Most 3-star reviews are really negative, so the neutral label is noisy.
+- Aspect detection is keyword-based and misses many mentions (recall 0.61).
 
 ## Run locally
 
@@ -62,6 +77,8 @@ streamlit run app.py
 ## Project structure
 
 ```
+ReviewLens_Final.ipynb   Full pipeline: data, EDA, models, evaluation, Gemini comparison, app export
+labeled_sample_200.csv   Hand-labeled evaluation sample
 app.py              Streamlit app
 rl_utils.py         Text cleaning, aspect keywords, sentence splitting
 requirements.txt    Dependencies
@@ -72,4 +89,4 @@ figures/            EDA and evaluation charts
 
 ## Team Spark
 
-Alaa Qtishat · Rwan Alsmadi · Sura Abualkheil · Tasneem Alsrour
+Alaa Qtishat (Team Leader) · Rwan Alsmadi · Sura Abualkheil · Tasneem Alsrour

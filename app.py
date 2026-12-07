@@ -1,4 +1,3 @@
-"""ReviewLens: Samsung customer review insights (Team Spark, SIC AI Capstone)."""
 import json
 from pathlib import Path
 
@@ -19,13 +18,13 @@ st.set_page_config(page_title="ReviewLens | Samsung Review Insights", page_icon=
 st.markdown(
     f"""<style>
     h1, h2, h3 {{ color: {BLUE}; }}
-    [data-testid="stMetricValue"] {{ color: {BLUE}; }}
+    [data-testid="stMetricValue"] {{ color: {BLUE}; font-size: 1.7rem; }}
+    [data-testid="stMetricValue"] > div {{ overflow: visible; text-overflow: clip; }}
     </style>""",
     unsafe_allow_html=True,
 )
 
 
-# ------------------------------------------------------------------ loading
 @st.cache_data
 def load_data():
     d = {name: pd.read_csv(DATA / f"{name}.csv") for name in
@@ -42,13 +41,12 @@ def load_model():
             from transformers import pipeline
             clf = pipeline("text-classification", model=cfg["hf_model_id"], top_k=None, truncation=True, max_length=256)
             return "hf", clf, cfg
-        except Exception as e:  # fall back to the small model if the transformer cannot load
+        except Exception as e:
             st.sidebar.warning(f"Transformer could not load ({type(e).__name__}); using the TF-IDF model.")
     return "lr", joblib.load(BASE / "models" / "baseline_lr.joblib"), cfg
 
 
 def predict(texts):
-    """Returns a list of dicts {label: probability} for each text."""
     kind, model, _ = load_model()
     if kind == "hf":
         out = model([light_clean(t) for t in texts])
@@ -60,7 +58,6 @@ def predict(texts):
 data = load_data()
 ov = data["overview"]
 
-# ------------------------------------------------------------------ sidebar
 st.sidebar.title("ReviewLens")
 st.sidebar.caption("Samsung customer review insights")
 page = st.sidebar.radio("Page", ["Overview", "Strengths & Weaknesses", "Live Analyzer", "About"], label_visibility="collapsed")
@@ -69,23 +66,25 @@ st.sidebar.caption(f"Data: {ov['reviews']:,} Amazon reviews of {ov['products']} 
 st.sidebar.caption("Team Spark · Samsung Innovation Campus")
 
 
-# ------------------------------------------------------------------ page 1
 def page_overview():
     st.title("Overview")
     st.caption("How customers feel about Samsung phones overall.")
 
     c = st.columns(5)
-    c[0].metric("Reviews", f"{ov['reviews']:,}")
+    c[0].metric("Reviews", f"{ov['reviews'] / 1000:.1f}K")
     c[1].metric("Phones", ov["products"])
-    c[2].metric("Average rating", f"{ov['avg_rating']:.2f} ★")
-    c[3].metric("Positive", f"{ov['pct_positive']:.1f}%")
-    c[4].metric("Negative", f"{ov['pct_negative']:.1f}%")
+    c[2].metric("Avg rating", f"{ov['avg_rating']:.1f}★")
+    c[3].metric("Positive", f"{ov['pct_positive']:.0f}%")
+    c[4].metric("Negative", f"{ov['pct_negative']:.0f}%")
 
     left, right = st.columns([1, 2])
     with left:
         dist = pd.DataFrame({"sentiment": LABELS, "share": [ov[f"pct_{l}"] for l in LABELS]})
         fig = px.pie(dist, names="sentiment", values="share", hole=0.55, color="sentiment", color_discrete_map=COLORS)
-        fig.update_layout(title="Sentiment split", showlegend=True, margin=dict(t=50, b=10, l=10, r=10), height=340)
+        fig.update_traces(textinfo="percent", textposition="inside", sort=False)
+        fig.update_layout(title="Sentiment split", height=360, margin=dict(t=50, b=10, l=10, r=10),
+                          uniformtext_minsize=10, uniformtext_mode="hide",
+                          legend=dict(orientation="h", y=-0.05, x=0.5, xanchor="center"))
         st.plotly_chart(fig, width="stretch")
     with right:
         y = data["sentiment_by_year"].melt(id_vars="year", value_vars=LABELS, var_name="sentiment", value_name="reviews")
@@ -109,7 +108,6 @@ def page_overview():
         st.dataframe(data["model_results"], hide_index=True, width="stretch")
 
 
-# ------------------------------------------------------------------ page 2
 def page_aspects():
     st.title("Strengths & Weaknesses")
     st.caption("What customers praise and complain about, measured sentence by sentence for each product aspect.")
@@ -162,7 +160,6 @@ def page_aspects():
                      hide_index=True, width="stretch")
 
 
-# ------------------------------------------------------------------ page 3
 def page_live():
     st.title("Live Analyzer")
     st.caption("Paste any phone review to get its sentiment and the aspects it talks about.")
@@ -203,7 +200,6 @@ def page_live():
                     unsafe_allow_html=True)
 
 
-# ------------------------------------------------------------------ page 4
 def page_about():
     st.title("About ReviewLens")
     _, _, cfg = load_model()
@@ -211,12 +207,10 @@ def page_about():
 **ReviewLens** reads customer reviews of Samsung phones and shows what customers like and what they complain about,
 so product and marketing teams can act on feedback without reading thousands of reviews by hand.
 
-#### Data
 Public Amazon Cell Phones Reviews dataset. After keeping Samsung products and cleaning,
 **{ov['reviews']:,} reviews** of **{ov['products']} phones** ({ov['year_min']}–{ov['year_max']}).
 Labels come from the star rating: 1–2 negative, 3 neutral, 4–5 positive.
 
-#### How it works
 1. Text cleaning and preprocessing
 2. Sentiment classification: TF-IDF + Logistic Regression compared with a fine-tuned DistilBERT
 3. Aspect analysis: each review is split into sentences, sentences are linked to product aspects with a keyword dictionary, and the model scores each sentence
@@ -227,13 +221,11 @@ Labels come from the star rating: 1–2 negative, 3 neutral, 4–5 positive.
     st.markdown("#### Model results (test set)")
     st.dataframe(data["model_results"], hide_index=True, width="stretch")
     st.markdown("""
-#### Limitations
 - Reviews go up to 2019, so newer models are not covered. The pipeline works on any new reviews (see Live Analyzer).
 - Labels come from star ratings, which do not always match the text.
 - The neutral class is the hardest to predict: 3-star reviews often mix praise and complaints.
 - Aspect detection is keyword-based, so a few sentences are linked to the wrong aspect.
 
-#### Team Spark
 Alaa Qtishat (Team Leader) · Rwan Alsmadi · Sura Abualkheil · Tasneem Alsrour
 
 Samsung Innovation Campus · AI Course Capstone Project

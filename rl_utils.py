@@ -1,9 +1,7 @@
-"""Shared helpers for the ReviewLens notebook and the Streamlit app."""
 import re
 
 LABELS = ["negative", "neutral", "positive"]
 
-# Keyword dictionary for product aspects (matched as whole words / word starts)
 ASPECTS = {
     "Battery": ["battery", "batteries", "mah", "drain", "drains", "battery life", "lasts all day"],
     "Camera": ["camera", "cameras", "photo", "photos", "picture", "pictures", "video", "videos", "selfie", "lens"],
@@ -23,7 +21,6 @@ _CONTRACTIONS = [("won't", "will not"), ("can't", "can not"), ("n't", " not"), (
 
 
 def light_clean(text) -> str:
-    """Remove html, links and extra spaces. Used for the transformer and for display."""
     if not isinstance(text, str):
         return ""
     text = re.sub(r"<[^>]+>", " ", text)
@@ -32,7 +29,6 @@ def light_clean(text) -> str:
 
 
 def normalize(text) -> str:
-    """Input for the TF-IDF model: lowercase and expand contractions so negations stay ("don't" -> "do not")."""
     text = light_clean(text).lower().replace("’", "'")
     for k, v in _CONTRACTIONS:
         text = text.replace(k, v)
@@ -44,7 +40,6 @@ def rating_to_label(r) -> str:
 
 
 def split_sentences(text: str):
-    # sentence ends, plus clause breaks such as ", but" / "however" / ";" so mixed opinions are separated
     parts = re.split(r"(?<=[.!?])\s+|\n+|(?<=[.!?])(?=[A-Z])|,?\s+\bbut\b\s+|;\s*|,?\s+\bhowever\b,?\s+",
                      light_clean(text), flags=re.I)
     return [p.strip() for p in parts if len(p.split()) >= 3]
