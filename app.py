@@ -280,7 +280,7 @@ Public Amazon Cell Phones Reviews dataset. After keeping Samsung products and cl
 Labels come from the star rating: 1–2 negative, 3 neutral, 4–5 positive.
 
 1. Text cleaning and preprocessing
-2. Sentiment classification: TF-IDF + Logistic Regression compared with a fine-tuned DistilBERT
+2. Sentiment classification: TF-IDF + Logistic Regression compared with two fine-tuned transformers, DistilBERT and RoBERTa. RoBERTa is slightly more accurate, but the app uses DistilBERT because it is half the size and faster
 3. Aspect analysis: each review is split into sentences, sentences are linked to product aspects with a keyword dictionary, and the model scores each sentence
 4. Results are aggregated into this dashboard, where two phone series can also be compared aspect by aspect
 
