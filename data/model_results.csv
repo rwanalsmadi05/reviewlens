@@ -1,3 +1,4 @@
 Model,Accuracy,Macro F1,Recall negative,Recall neutral,Recall positive
 TF-IDF + Logistic Regression,0.869,0.708,0.863,0.364,0.923
 DistilBERT,0.881,0.757,0.846,0.618,0.921
+RoBERTa,0.894,0.774,0.868,0.618,0.933
