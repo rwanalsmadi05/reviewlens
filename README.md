@@ -14,6 +14,7 @@ ReviewLens reads customer reviews of Samsung phones and shows what customers lik
 |---|---|
 | **Overview** | Total reviews, sentiment split, sentiment over the years, results per phone series |
 | **Strengths & Weaknesses** | Positive vs negative sentiment for each product aspect, top strengths and weaknesses, real example sentences, filter by phone series |
+| **Compare Series** | Two phone series side by side: net score per aspect, where each one is better, and the biggest weakness of each |
 | **Live Analyzer** | Type any review and get its sentiment, confidence and the aspects it mentions |
 | **About** | Data, method, model results and limitations |
 
@@ -29,7 +30,7 @@ Public **Amazon Cell Phones Reviews** dataset (Kaggle). After keeping Samsung pr
 
 1. **Cleaning:** remove empty, duplicate and very short reviews
 2. **Preprocessing:** text normalization, negations kept ("not good" stays "not good"), stratified 80/10/10 split
-3. **Models:** TF-IDF + Logistic Regression (baseline, C tuned on validation) and fine-tuned **DistilBERT**, both with class weights for the imbalance
+3. **Models:** TF-IDF + Logistic Regression (baseline, C tuned on validation) and two fine-tuned transformers, **DistilBERT** and **RoBERTa**, all with class weights for the imbalance. Only the review text is used as input; numeric fields (price, votes, verified) showed no useful relation to sentiment
 4. **Aspect analysis:** reviews split into sentences, sentences linked to 10 aspects with a keyword dictionary, sentiment predicted per sentence
 5. **Hand-labeled sample:** 200 test reviews labeled by hand to check the star-to-label mapping and evaluate aspect extraction
 6. **GenAI option:** Gemini with structured JSON output, compared with the keyword method on the hand-labeled sample
@@ -42,7 +43,10 @@ Targets: macro-F1 above 0.70 and recall of at least 0.60 for every class.
 | Model | Accuracy | Macro F1 | Recall neg. | Recall neu. | Recall pos. |
 |---|---|---|---|---|---|
 | TF-IDF + Logistic Regression | 86.9% | 0.708 | 0.86 | 0.36 | 0.92 |
-| **DistilBERT** | **88.1%** | **0.757** | **0.85** | **0.62** | **0.92** |
+| DistilBERT (used in the app) | 88.1% | 0.757 | 0.85 | 0.62 | 0.92 |
+| **RoBERTa** | **89.4%** | **0.774** | **0.87** | **0.62** | **0.93** |
+
+RoBERTa is the most accurate, but it has 125M parameters against 67M and is about 1.8x slower. The app runs on the free Streamlit Community Cloud, so it uses DistilBERT, which meets both targets.
 
 ### Hand-labeled sample (200 test reviews)
 
@@ -78,6 +82,7 @@ streamlit run app.py
 
 ```
 ReviewLens_Final.ipynb   Full pipeline: data, EDA, models, evaluation, Gemini comparison, app export
+ReviewLens_Transformers.ipynb   DistilBERT vs RoBERTa comparison on the same test set
 labeled_sample_200.csv   Hand-labeled evaluation sample
 app.py              Streamlit app
 rl_utils.py         Text cleaning, aspect keywords, sentence splitting
