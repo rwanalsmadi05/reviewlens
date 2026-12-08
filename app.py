@@ -60,7 +60,7 @@ ov = data["overview"]
 
 st.sidebar.title("ReviewLens")
 st.sidebar.caption("Samsung customer review insights")
-page = st.sidebar.radio("Page", ["Overview", "Strengths & Weaknesses", "Live Analyzer", "About"], label_visibility="collapsed")
+page = st.sidebar.radio("Page", ["Overview", "Strengths & Weaknesses", "Compare Series", "Live Analyzer", "About"], label_visibility="collapsed")
 st.sidebar.markdown("---")
 st.sidebar.caption(f"Data: {ov['reviews']:,} Amazon reviews of {ov['products']} Samsung phones ({ov['year_min']}–{ov['year_max']}).")
 st.sidebar.caption("Team Spark · Samsung Innovation Campus")
@@ -160,6 +160,74 @@ def page_aspects():
                      hide_index=True, width="stretch")
 
 
+def page_compare():
+    st.title("Compare Series")
+    st.caption("Put two Samsung phone series side by side and see where each one wins or loses.")
+
+    summ = data["series_summary"].set_index("series")
+    opts = summ.sort_values("reviews", ascending=False).index.tolist()
+    c1, c2 = st.columns(2)
+    a_name = c1.selectbox("First series", opts, index=0)
+    b_name = c2.selectbox("Second series", opts, index=1 if len(opts) > 1 else 0)
+    if a_name == b_name:
+        st.info("Choose two different series.")
+        return
+
+    for col, name in zip(st.columns(2), [a_name, b_name]):
+        r = summ.loc[name]
+        m = col.columns(3)
+        m[0].metric("Reviews", f"{int(r['reviews']):,}")
+        m[1].metric("Avg rating", f"{r['avg_rating']:.2f}★")
+        m[2].metric("Negative", f"{r['pct_negative']:.0f}%")
+
+    abs_ = data["aspect_by_series"]
+    a = abs_[(abs_["series"] == a_name) & (abs_["mentions"] >= 5)].set_index("aspect")
+    b = abs_[(abs_["series"] == b_name) & (abs_["mentions"] >= 5)].set_index("aspect")
+    common = a.index.intersection(b.index)
+    if common.empty:
+        st.info("Not enough mentions to compare these series.")
+        return
+    t = pd.DataFrame({
+        a_name: (a.loc[common, "pct_positive"] - a.loc[common, "pct_negative"]).round(1),
+        b_name: (b.loc[common, "pct_positive"] - b.loc[common, "pct_negative"]).round(1),
+    })
+    t["gap"] = t[a_name] - t[b_name]
+    t = t.sort_values(a_name)
+
+    fig = go.Figure()
+    fig.add_bar(y=t.index, x=t[a_name], orientation="h", name=a_name, marker_color=BLUE)
+    fig.add_bar(y=t.index, x=t[b_name], orientation="h", name=b_name, marker_color="#F2A900")
+    fig.update_layout(barmode="group", height=120 + 52 * len(t), title="Net score per aspect (% positive − % negative)",
+                      xaxis=dict(title="net score", zeroline=True, zerolinewidth=2, zerolinecolor="#888"),
+                      margin=dict(t=50, b=10), legend=dict(orientation="h", y=-0.12), font=dict(size=14))
+    st.plotly_chart(fig, width="stretch")
+
+    better_a = t[t["gap"] >= 5].sort_values("gap", ascending=False)
+    better_b = t[t["gap"] <= -5].sort_values("gap")
+    l, r = st.columns(2)
+    with l:
+        st.subheader(f"Where {a_name} is better")
+        if better_a.empty:
+            st.write("No clear advantage.")
+        for asp, row in better_a.iterrows():
+            st.markdown(f"**{asp}**: {row['gap']:+.0f} points")
+    with r:
+        st.subheader(f"Where {b_name} is better")
+        if better_b.empty:
+            st.write("No clear advantage.")
+        for asp, row in better_b.iterrows():
+            st.markdown(f"**{asp}**: {-row['gap']:+.0f} points")
+
+    worst_a = t[a_name].idxmin()
+    worst_b = t[b_name].idxmin()
+    st.markdown("---")
+    st.markdown(f"**Biggest weakness:** {a_name} → **{worst_a}**, {b_name} → **{worst_b}**.")
+
+    with st.expander("Full table"):
+        st.dataframe(t.rename(columns={"gap": f"{a_name} − {b_name}"}).sort_values(a_name, ascending=False),
+                     width="stretch")
+
+
 def page_live():
     st.title("Live Analyzer")
     st.caption("Paste any phone review to get its sentiment and the aspects it talks about.")
@@ -214,7 +282,7 @@ Labels come from the star rating: 1–2 negative, 3 neutral, 4–5 positive.
 1. Text cleaning and preprocessing
 2. Sentiment classification: TF-IDF + Logistic Regression compared with a fine-tuned DistilBERT
 3. Aspect analysis: each review is split into sentences, sentences are linked to product aspects with a keyword dictionary, and the model scores each sentence
-4. Results are aggregated into this dashboard
+4. Results are aggregated into this dashboard, where two phone series can also be compared aspect by aspect
 
 **Model used in this app:** {cfg.get('best_model', 'TF-IDF + Logistic Regression')}
 """)
@@ -232,4 +300,5 @@ Samsung Innovation Campus · AI Course Capstone Project
 """)
 
 
-{"Overview": page_overview, "Strengths & Weaknesses": page_aspects, "Live Analyzer": page_live, "About": page_about}[page]()
+{"Overview": page_overview, "Strengths & Weaknesses": page_aspects, "Compare Series": page_compare,
+ "Live Analyzer": page_live, "About": page_about}[page]()
